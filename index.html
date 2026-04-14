@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityTransit - Лаб 6 (Методологія)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* BASE STYLES */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #05080f; color: #D1D5DB; font-family: 'Urbanist', sans-serif;
+            line-height: 1.5; padding: 40px 20px; display: flex; justify-content: center; overflow-x: hidden;
+        }
+        .container { width: 100%; max-width: 1280px; display: flex; flex-direction: column; gap: 40px; }
+
+        /* TYPOGRAPHY */
+        h1, h2, h3, h4 { color: #F9FAFB; font-weight: 700; margin-bottom: 12px; }
+        h1 { font-size: 38px; text-align: center; color: #00E5FF; margin-bottom: 5px; }
+        h2 { font-size: 26px; border-bottom: 2px solid rgba(0, 229, 255, 0.2); padding-bottom: 8px; }
+        h2 span { color: #00E5FF; }
+        h3 { font-size: 18px; color: #3B82F6; }
+        p { font-size: 15px; margin-bottom: 8px; }
+        strong { color: #F9FAFB; }
+
+        /* ANIMATIONS */
+        .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out; }
+        .animate-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* CARDS & LAYOUT */
+        .section-card {
+            background-color: #0B0F19; border: 1px solid #1F2937; border-radius: 16px;
+            padding: 30px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); position: relative;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; align-items: stretch; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        
+        .card {
+            background-color: #111827; border: 1px solid #1F2937; border-radius: 12px;
+            padding: 20px; display: flex; flex-direction: column; transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-3px); border-color: #374151; }
+        .highlight-card { background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(59, 130, 246, 0.05)); border-left: 4px solid #00E5FF; height: 100%;}
+
+        /* TABLES */
+        .table-wrapper { width: 100%; background-color: #111827; border-radius: 12px; border: 1px solid #1F2937; overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; min-width: 900px; }
+        th, td { padding: 12px 15px; text-align: left; font-size: 14px; border-bottom: 1px solid #1F2937; }
+        th { background-color: #1F2937; color: #00E5FF; font-weight: 700; text-align: center; }
+        td { text-align: center; }
+        td:first-child { text-align: left; font-weight: 600; color: #D1D5DB; }
+        tr:nth-child(even) { background-color: rgba(31, 41, 55, 0.4); }
+        tr:hover td { background-color: rgba(0, 229, 255, 0.05); }
+
+        /* STATUS COLORS */
+        .status-good { color: #10B981; font-weight: 700; }
+        .status-neutral { color: #F59E0B; font-weight: 700; }
+        .status-bad { color: #EF4444; font-weight: 700; }
+        .sub-text { font-size: 12px; color: #9CA3AF; display: block; margin-top: 4px; }
+
+        /* BULLETS */
+        .bullet-list { list-style: none; padding-left: 0; margin-top: 10px; }
+        .bullet-list li { margin-bottom: 15px; position: relative; padding-left: 30px; font-size: 15px; line-height: 1.5; }
+        .bullet-list li i { position: absolute; left: 0; top: 4px; font-size: 18px; color: #00E5FF; }
+
+        /* TOOLTIPS */
+        .term { cursor: help; border-bottom: 1px dashed #00E5FF; color: #00E5FF; font-weight: 600; position: relative; }
+        .term .term-tooltip {
+            visibility: hidden; opacity: 0; position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%);
+            background: #1F2937; color: #fff; padding: 8px 12px; border-radius: 6px; width: max-content; max-width: 220px;
+            font-size: 12px; border: 1px solid #374151; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 100; transition: 0.2s;
+        }
+        .term:hover .term-tooltip { visibility: visible; opacity: 1; }
+
+        /* CHART */
+        .chart-container { position: relative; height: 350px; width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div style="text-align: center; padding: 10px 0;" class="animate-on-scroll">
+        <h1>CityTransit: <span style="color: #F9FAFB;">Управління проєктом</span></h1>
+        <p style="font-size: 20px; color: #9CA3AF;">Лабораторна робота №6 | PM: Кара Микита</p>
+    </div>
+
+    <div class="section-card animate-on-scroll">
+        <h2>1. Аналіз проєкту <span>(Вхідні дані)</span></h2>
+        
+        <div class="grid-4">
+            <div class="card" style="text-align: center;">
+                <i class="fa-solid fa-layer-group" style="font-size: 28px; color: #3B82F6; margin-bottom: 10px;"></i>
+                <h4 style="color: #9CA3AF; font-size: 13px;">ТИП ПРОЄКТУ</h4>
+                <p style="font-size: 18px; font-weight: 700; color: #F9FAFB;">Складний</p>
+                <p style="font-size: 12px; color: #9CA3AF;">Додатки, API, БД та смарт-алгоритми (ETA).</p>
+            </div>
+            
+            <div class="card" style="text-align: center;">
+                <i class="fa-solid fa-code-compare" style="font-size: 28px; color: #10B981; margin-bottom: 10px;"></i>
+                <h4 style="color: #9CA3AF; font-size: 13px;">ВИМОГИ</h4>
+                <p style="font-size: 18px; font-weight: 700; color: #F9FAFB;">Змінні</p>
+                <p style="font-size: 12px; color: #9CA3AF;">Очікуються правки після живих тестів MVP містянами.</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 28px; color: #F59E0B; margin-bottom: 10px;"></i>
+                <h4 style="color: #9CA3AF; font-size: 13px;">НЕВИЗНАЧЕНІСТЬ</h4>
+                <p style="font-size: 18px; font-weight: 700; color: #F9FAFB;">Висока</p>
+                <p style="font-size: 12px; color: #9CA3AF;">Залежність від формату GPS-даних перевізників.</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <i class="fa-solid fa-users" style="font-size: 28px; color: #8B5CF6; margin-bottom: 10px;"></i>
+                <h4 style="color: #9CA3AF; font-size: 13px;">КОМАНДА</h4>
+                <p style="font-size: 18px; font-weight: 700; color: #F9FAFB;">11 фахівців</p>
+                <p style="font-size: 12px; color: #9CA3AF;">Досвідчена, крос-функціональна.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card animate-on-scroll">
+        <h2>2-3. Практичне обґрунтування вибору <span>Scrum</span></h2>
+        <p style="margin-bottom: 20px; font-size: 16px;">Для розробки CityTransit ми обрали фреймворк <strong>Scrum</strong>. Це не просто данина IT-моді, а прагматичне рішення, продиктоване специфікою нашого стартапу:</p>
+        
+        <div class="grid-2">
+            <div class="card highlight-card">
+                <h3 style="color: #00E5FF; margin-bottom: 15px;"><i class="fa-solid fa-bullseye"></i> Чому Scrum ідеальний для CityTransit:</h3>
+                <ul class="bullet-list">
+                    <li><i class="fa-solid fa-location-dot"></i> <strong>Гнучкість у роботі з "Хардвером" (GPS):</strong> Ми інтегруємо реальні трекери з автобусів. Формат даних (Wialon/Teltonika) може змінюватись. Scrum дозволяє нам отримати перші сирі дані у Спринті 1, зрозуміти проблему, і адаптувати архітектуру БД у Спринті 2, не ламаючи весь план (як було б у Waterfall).</li>
+                    
+                    <li><i class="fa-solid fa-money-check-dollar"></i> <strong>Контроль Fixed Price бюджету:</strong> У нас фіксований бюджет ($151k) та дедлайн (6 міс). У Scrum швидкість команди вимірюється в Story Points (Velocity). Після 2-го спринту я, як PM, точно знатиму реальну швидкість команди і зможу прогнозувати, чи вкладемося ми в гроші, використовуючи метрики EVM (CPI/SPI). Kanban такої жорсткої ритмічності не дає.</li>
+                    
+                    <li><i class="fa-solid fa-mobile-screen"></i> <strong>Створення цінності (MVP) частинами:</strong> Нам не потрібно чекати півроку до релізу. Завдяки Scrum, наприкінці 3-го спринту ми вже зможемо дати міській раді на смартфон додаток, де просто рухаються 2 автобуси по карті (Інкремент). Це знімає ризик того, що наприкінці ми розробимо те, що клієнту не потрібно.</li>
+                    
+                    <li><i class="fa-solid fa-user-group"></i> <strong>Масштаб та Комунікація:</strong> Наша команда складається з 11 різних спеціалістів (Backend, Mobile, QA, Data). Щоденні 15-хвилинні Stand-up мітинги в Scrum - це єдиний спосіб швидко синхронізувати мобільного розробника з Data Engineer'ом, який пише AI-алгоритм для ETA.</li>
+                </ul>
+            </div>
+
+            <div class="card" style="background-color: transparent; border: none; padding: 0;">
+                <div style="background-color: #111827; border: 1px dashed #EF4444; border-radius: 12px; padding: 25px; height: 100%;">
+                    <h3 style="color: #EF4444; margin-bottom: 15px;"><i class="fa-solid fa-xmark"></i> Чому інші методології проваляться:</h3>
+                    <ul class="bullet-list">
+                        <li><i class="fa-solid fa-water" style="color: #EF4444;"></i> <strong style="color: #F9FAFB;">Waterfall / V-Model:</strong> Вони вимагають ідеального ТЗ з самого початку. В нашому випадку міськрада сама до кінця не знає, як має виглядати меню покупки квитків. Якщо ми оберемо Waterfall, ми втратимо 2 місяці на написання паперів, а будь-яка зміна дизайну квитка потребуватиме перепідписання контрактів.</li>
+                        
+                        <li><i class="fa-solid fa-table-columns" style="color: #F59E0B;"></i> <strong style="color: #F9FAFB;">Kanban:</strong> Він чудово підходить для підтримки вже працюючого сервісу (виправлення багів), але Kanban не має чітких дедлайнів та спринтів. Без жорсткого ритму Спринтів нам буде складно випустити узгоджений <span class="term">MVP<span class="term-tooltip">Minimum Viable Product</span></span> рівно за 6 місяців.</li>
+                        
+                        <li><i class="fa-solid fa-building" style="color: #9CA3AF;"></i> <strong style="color: #F9FAFB;">SAFe:</strong> Цей фреймворк призначений для великих корпорацій з 5+ командами (від 50 людей). Використовувати SAFe для нашої команди з 11 осіб - це як керувати велосипедом за допомогою штурвала від літака (надмірна бюрократія).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card animate-on-scroll">
+        <h2>4. Порівняння <span>всіх методологій</span></h2>
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Критерій</th>
+                        <th><span style="color: #00E5FF; font-size: 16px;">Scrum</span><br><span style="font-size: 11px; font-weight: normal; color:#9CA3AF;">(Обрано)</span></th>
+                        <th>Kanban</th>
+                        <th>SAFe</th>
+                        <th>Waterfall</th>
+                        <th>V-model</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Гнучкість до змін</td>
+                        <td><span class="status-good">Висока</span><span class="sub-text">Між спринтами</span></td>
+                        <td><span class="status-good">Дуже висока</span><span class="sub-text">В будь-який момент</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Планується на квартал</span></td>
+                        <td><span class="status-bad">Низька</span><span class="sub-text">Жорстке ТЗ</span></td>
+                        <td><span class="status-bad">Низька</span><span class="sub-text">Складно змінити етап</span></td>
+                    </tr>
+                    <tr>
+                        <td>Контроль та Ефективність</td>
+                        <td><span class="status-good">Висока</span><span class="sub-text">Фокус на цінності</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Фокус на потоці</span></td>
+                        <td><span class="status-good">Висока</span><span class="sub-text">Для корпорацій</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Фокус на документах</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Потужне тестування</span></td>
+                    </tr>
+                    <tr>
+                        <td>Складність впровадження</td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Потрібен Scrum Master</span></td>
+                        <td><span class="status-good">Легка</span><span class="sub-text">Лише дошка</span></td>
+                        <td><span class="status-bad">Дуже складна</span><span class="sub-text">Масштаб компанії</span></td>
+                        <td><span class="status-good">Легка</span><span class="sub-text">Зрозумілі етапи</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Багато перевірок</span></td>
+                    </tr>
+                    <tr>
+                        <td>Передбачуваність</td>
+                        <td><span class="status-good">Висока</span><span class="sub-text">Відома швидкість</span></td>
+                        <td><span class="status-neutral">Середня</span><span class="sub-text">Без жорстких дедлайнів</span></td>
+                        <td><span class="status-good">Висока</span><span class="sub-text">Чіткі релізи</span></td>
+                        <td><span class="status-bad">Низька</span><span class="sub-text">Ризик у фіналі</span></td>
+                        <td><span class="status-good">Дуже висока</span><span class="sub-text">Гарантія якості</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+    // Radar Chart (Усі 5 методологій)
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    Chart.defaults.color = '#9CA3AF';
+    Chart.defaults.font.family = "'Urbanist', sans-serif";
+
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Гнучкість', 'Ефективність', 'Легкість впровадження', 'Передбачуваність'],
+            datasets: [
+                {
+                    label: 'Scrum (Обрано)', data: [8, 9, 6, 8],
+                    backgroundColor: 'rgba(0, 229, 255, 0.2)', borderColor: '#00E5FF', borderWidth: 2, pointRadius: 4
+                },
+                {
+                    label: 'Kanban', data: [10, 6, 9, 5],
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: '#8B5CF6', borderWidth: 1, borderDash: [5,5]
+                },
+                {
+                    label: 'SAFe', data: [5, 8, 2, 8],
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)', borderColor: '#F59E0B', borderWidth: 1, borderDash: [5,5]
+                },
+                {
+                    label: 'Waterfall', data: [2, 5, 8, 3],
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: '#EF4444', borderWidth: 1, borderDash: [5,5]
+                },
+                {
+                    label: 'V-model', data: [3, 7, 5, 9],
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: '#10B981', borderWidth: 1, borderDash: [5,5]
+                }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: { color: '#1F2937' }, grid: { color: '#1F2937' },
+                    pointLabels: { color: '#D1D5DB', font: { size: 13 } },
+                    ticks: { display: false, min: 0, max: 10 }
+                }
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } },
+                tooltip: { backgroundColor: '#1F2937', padding: 10, borderColor: '#374151', borderWidth: 1 }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
